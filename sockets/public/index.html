@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socket Chat App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <h1>Sockets connection</h1>
+
+    <main>
+        <div class="messages"></div>
+
+        <form action="">
+            <input type="text" placeholder="Type a message">
+            <button>Submit</button>
+        </form>
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+
+        const username = prompt('Enter your name')
+        const socket = io();
+
+        const form = document.querySelector('form')
+        const msgDiv = document.querySelector('.messages')
+
+        let addMsg = (message) => {
+            const div = document.createElement('div')
+            div.textContent = message
+
+            msgDiv.append(div)
+        }
+
+
+
+        socket.on('connect', () => {
+            console.log("user connected to socket")
+        })
+
+        socket.on('join', (name) => {
+            console.log("user joined", name)
+        })
+
+        socket.emit('join', name)
+
+        socket.on('chat', (fromServer) => {
+            console.log("from server", fromServer)
+            addMsg(fromServer)
+        })
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault()
+            let message = form[0].value
+            addMsg(message)
+
+        })
+
+
+    </script>
+</body>
+
+</html>
