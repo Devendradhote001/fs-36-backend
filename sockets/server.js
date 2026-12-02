@@ -8,16 +8,15 @@ const httpServer = createServer(app);
 const io = new Server(httpServer);
 
 io.on("connect", (socket) => {
-  console.log("user connected", socket.id);
+  console.log("user connect", socket.id);
 
-  socket.on("join", (name) => {
-    socket.name = name;
-    socket.broadcast.emit("join", socket.name);
+  socket.on("join", (username) => {
+    socket.username = username;
+    socket.emit("joined", username);
   });
 
   socket.on("chat", (msg) => {
-    console.log("received", msg);
-    io.broadcast.emit("chat", msg);
+    socket.broadcast.emit("chat", { from: socket.username, msg });
   });
 });
 
