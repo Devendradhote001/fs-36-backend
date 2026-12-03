@@ -2,8 +2,12 @@ import React from "react";
 import { io } from "socket.io-client";
 
 const App = () => {
-  let socket = io({
-    origin: "http://localhost:3000",
+  let socket = io("http://localhost:3000", {
+    autoConnect: true,
+  });
+
+  socket.on("connect", () => {
+    socket.emit("join", "Raghav");
   });
 
   return (
