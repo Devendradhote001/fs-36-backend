@@ -19,6 +19,9 @@ const conversationSchema = new mongoose.Schema(
       minlength: 3,
       maxlength: 15,
     },
+    directKey: {
+      type: String,
+    },
   },
   {
     timestamps: true,

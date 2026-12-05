@@ -11,24 +11,27 @@ import {
   UserRound,
 } from "lucide-react";
 import api from "../config/api";
+import { useEffect } from "react";
 
 const UserChatPage = () => {
   const { receiver_id } = useParams();
 
   const [message, setMessage] = useState("");
+  const [receiver, setReceiver] = useState({});
 
   let getSingleUser = async () => {
     try {
       let res = await api.get(`/api/users/${receiver_id}`);
       console.log(res);
+      setReceiver(res.data.data);
     } catch (error) {
       console.log("error in single user api", error);
     }
   };
 
-  getSingleUser();
-
-  return "hello";
+  useEffect(() => {
+    getSingleUser();
+  }, []);
 
   // Dummy messages
   const [messages, setMessages] = useState([
