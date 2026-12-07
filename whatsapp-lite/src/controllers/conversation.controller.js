@@ -1,5 +1,7 @@
-import ConversationModel from "../models/conversation.model";
+import ConversationModel from "../models/conversation.model.js";
+import MessageModel from "../models/message.model.js";
 import UserModel from "../models/user.model.js";
+import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHanlder.js";
 
 export const openChatController = asyncHandler(async (req, res) => {
@@ -35,3 +37,22 @@ export const openChatController = asyncHandler(async (req, res) => {
 });
 
 // setOnInsert -> if exists then ignore, if not then create
+
+export const getMessagesController = asyncHandler(async (req, res) => {
+  let { convId } = req.params;
+
+  let limit = Number(req.query.limit) || 30;
+
+  let conversation = await ConversationModel.findById(convId);
+
+  if (!conversation) throw new ApiError("Conversation not found", 404);
+
+  let messages = await MessageModel.find({ conversation: convId })
+    .limit(limit)
+    .sort({ createdAt: -1 });
+
+  return res.status(200).json({
+    message: "Messages fetched with this conversation",
+    data: messages.reverse(),
+  });
+});
