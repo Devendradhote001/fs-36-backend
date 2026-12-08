@@ -8,7 +8,8 @@ import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import { registerSocket } from "./sockets/index.js";
+import registerSocket from "./sockets/index.js";
+// import { registerSocket } from "./sockets/index.js";
 
 const app = express();
 

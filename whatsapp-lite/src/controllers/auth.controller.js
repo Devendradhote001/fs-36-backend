@@ -60,7 +60,7 @@ export const loginController = asyncHandler(async (req, res) => {
   let accessToken = generateToken(
     {
       id: isExists._id,
-      username: newUser.username,
+      username: isExists.username,
     },
     "30min",
   );
@@ -81,6 +81,6 @@ export const loginController = asyncHandler(async (req, res) => {
   return res.status(201).json({
     success: true,
     message: "User created successfully",
-    data: newUser,
+    data: isExists,
   });
 });
