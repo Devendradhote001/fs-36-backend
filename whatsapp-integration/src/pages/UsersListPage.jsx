@@ -1,8 +1,5 @@
-import React from "react";
-import { useEffect } from "react";
-import connectSocket from "../config/socket";
 import api from "../config/api";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import UserCard from "../components/UserCard";
 
 const UsersListPage = () => {
@@ -19,10 +16,6 @@ const UsersListPage = () => {
   };
 
   useEffect(() => {
-    connectSocket.on("connect", () => {
-      console.log("user connected to socket");
-    });
-
     getAllUsers();
   }, []);
 

@@ -12,12 +12,31 @@ import {
 } from "lucide-react";
 import api from "../config/api";
 import { useEffect } from "react";
+import connectSocket from "../config/socket";
 
 const UserChatPage = () => {
   const { receiver_id } = useParams();
 
   const [message, setMessage] = useState("");
   const [receiver, setReceiver] = useState({});
+
+  const [conversationId, setConversationId] = useState(null);
+
+  let openChat = async () => {
+    try {
+      let res = await api.post("/api/conversations", { userId: receiver_id });
+      console.log(res.data.conversation_id);
+      setConversationId(res.data.conversation_id);
+    } catch (error) {
+      console.log("error in open chat api", error);
+    }
+  };
+
+  useEffect(() => {
+    connectSocket.on("connect", () => {
+      console.log("user connected to socket");
+    });
+  }, []);
 
   let getSingleUser = async () => {
     try {
@@ -31,6 +50,7 @@ const UserChatPage = () => {
 
   useEffect(() => {
     getSingleUser();
+    openChat();
   }, []);
 
   // Dummy messages
@@ -72,17 +92,15 @@ const UserChatPage = () => {
 
     if (!message.trim()) return;
 
-    const newMessage = {
-      _id: Date.now(),
-      sender_id: "current_user",
-      message: message,
-      createdAt: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    };
+    connectSocket.emit("message:send", {
+      conversationId: conversationId,
+      text: message,
+    });
 
-    setMessages((prev) => [...prev, newMessage]);
+    // connectSocket.on("message:new", (msg) => {
+    //   console.log("new message", msg);
+    // });
+
     setMessage("");
   };
 

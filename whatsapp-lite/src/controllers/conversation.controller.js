@@ -8,10 +8,7 @@ export const openChatController = asyncHandler(async (req, res) => {
   let me = req.user._id;
   let other = req.body.userId;
 
-  let otherUser = await UserModel.findById(other).select(
-    "username",
-    "lastSeen",
-  );
+  let otherUser = await UserModel.findById(other);
 
   let directKey = String(me) + String(other);
 
@@ -27,8 +24,13 @@ export const openChatController = asyncHandler(async (req, res) => {
     },
     {
       upsert: true,
+      returnDocument: "after",
     },
   );
+
+  console.log("in conv", conversations);
+
+  await conversations.save();
 
   return res.status(200).json({
     message: "Conversation fetched",
