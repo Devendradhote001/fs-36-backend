@@ -1,9 +1,12 @@
 import api from "../config/api";
 import { useEffect, useState } from "react";
 import UserCard from "../components/UserCard";
+import { useSelector } from "react-redux";
 
 const UsersListPage = () => {
   const [users, setUsers] = useState([]);
+
+  const { user } = useSelector((store) => store.auth);
 
   let getAllUsers = async () => {
     try {
@@ -24,7 +27,7 @@ const UsersListPage = () => {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Users</h1>
+          <h1 className="text-3xl font-bold text-gray-900">{user.username}</h1>
           <p className="text-gray-500 mt-2">
             Connect and chat with other users.
           </p>

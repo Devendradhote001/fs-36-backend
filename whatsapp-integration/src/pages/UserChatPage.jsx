@@ -50,7 +50,7 @@ const UserChatPage = () => {
     try {
       let res = await api.get(`/api/conversations/${conversationId}/messages`);
       console.log("this is all messages", res);
-      setMessages((prev) => [...prev, res.data.data[0]]);
+      setMessages(res.data.data);
     } catch (error) {
       console.log("error in messages", error);
     }
@@ -90,7 +90,7 @@ const UserChatPage = () => {
     setMessages((prev) => [
       ...prev,
       {
-        sender: "current_user",
+        sender: user._id,
         text: message,
         createdAt: Date.now(),
         _id: nanoid(),
@@ -165,7 +165,7 @@ const UserChatPage = () => {
           </div>
 
           {messages.map((msg) => {
-            const isSent = msg.sender === "current_user";
+            const isSent = msg.sender === user._id;
 
             return (
               <div

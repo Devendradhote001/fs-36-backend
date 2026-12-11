@@ -2,7 +2,7 @@ import UserModel from "../models/user.model.js";
 import asyncHandler from "../utils/asyncHanlder.js";
 
 export const getAllUsersController = asyncHandler(async (req, res) => {
-  let allUsers = await UserModel.find();
+  let allUsers = await UserModel.find({ _id: { $ne: req.user._id } });
 
   return res.status(200).json({
     success: true,

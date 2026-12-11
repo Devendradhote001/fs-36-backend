@@ -10,7 +10,7 @@ export const openChatController = asyncHandler(async (req, res) => {
 
   let otherUser = await UserModel.findById(other);
 
-  let directKey = String(me) + String(other);
+  let directKey = [String(me), String(other)].sort().join("_");
 
   let conversations = await ConversationModel.findOneAndUpdate(
     { directKey },
@@ -45,7 +45,10 @@ export const getMessagesController = asyncHandler(async (req, res) => {
 
   let limit = Number(req.query.limit) || 30;
 
-  let conversation = await ConversationModel.findById(convId);
+  let conversation = await ConversationModel.find({
+    _id: convId,
+    members: req.user._id,
+  });
 
   if (!conversation) throw new ApiError("Conversation not found", 404);
 
@@ -58,3 +61,12 @@ export const getMessagesController = asyncHandler(async (req, res) => {
     data: messages.reverse(),
   });
 });
+
+
+// group messages
+
+// aggregation pipeline
+// docker
+// devops concept
+// deployment
+// live
