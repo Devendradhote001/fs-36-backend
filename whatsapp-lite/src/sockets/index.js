@@ -11,33 +11,46 @@ const registerSocket = (io) => {
     socket.user = { id: userId };
     socket.join(userId);
 
-    socket.on("message:send", async ({ conversationId, text }) => {
-      console.log("convers id---->", conversationId, text);
-      let me = socket.user.id;
+    socket.on(
+      "message:send",
+      async ({ conversationId, text, receiverId, clientId }) => {
+        console.log(
+          "convers id---->",
+          conversationId,
+          text,
+          receiverId,
+          clientId,
+        );
+        let me = socket.user.id;
 
-      console.log("runing.....");
+        console.log("runing.....");
 
-      let conversation = await ConversationModel.findOne({
-        _id: conversationId,
-        members: me,
-      });
+        let conversation = await ConversationModel.findOne({
+          _id: conversationId,
+          members: me,
+        });
 
-      console.log("in conv", conversation);
+        console.log("in conv", conversation);
 
-      if (!conversation) throw new ApiError("conversation not found", 404);
+        if (!conversation) throw new ApiError("conversation not found", 404);
 
-      // let limit = Number(req.query.limit) || 30;
+        // let limit = Number(req.query.limit) || 30;
 
-      let message = await MessageModel.create({
-        conversation: conversationId,
-        text,
-        sender: me,
-      });
+        let message = await MessageModel.create({
+          conversation: conversationId,
+          text,
+          sender: me,
+          clientId: clientId,
+        });
 
-      let member = conversation?.members.map((id) => id);
+        console.log("messages----->", message);
 
-      socket.to(member).emit("message:new", message);
-    });
+        let member = conversation?.members.map((id) => id);
+        console.log("ye logo ko->", member);
+
+        socket.to(receiverId).emit("message:new", message);
+      },
+    );
   });
 };
 

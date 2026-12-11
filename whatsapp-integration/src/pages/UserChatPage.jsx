@@ -13,14 +13,28 @@ import {
 import api from "../config/api";
 import { useEffect } from "react";
 import connectSocket from "../config/socket";
+import { nanoid } from "nanoid";
+import { useSelector } from "react-redux";
 
 const UserChatPage = () => {
+  const { user } = useSelector((store) => store.auth);
   const { receiver_id } = useParams();
 
   const [message, setMessage] = useState("");
   const [receiver, setReceiver] = useState({});
 
   const [conversationId, setConversationId] = useState(null);
+  const [messages, setMessages] = useState([]);
+  console.log("this is messages container", messages);
+
+  useEffect(() => {
+    connectSocket.connect();
+
+    connectSocket.on("message:new", (data) => {
+      console.log("message recived", data);
+      setMessages((prev) => [...prev, data]);
+    });
+  }, []);
 
   let openChat = async () => {
     try {
@@ -29,6 +43,16 @@ const UserChatPage = () => {
       setConversationId(res.data.conversation_id);
     } catch (error) {
       console.log("error in open chat api", error);
+    }
+  };
+
+  let getAllMessages = async () => {
+    try {
+      let res = await api.get(`/api/conversations/${conversationId}/messages`);
+      console.log("this is all messages", res);
+      setMessages((prev) => [...prev, res.data.data[0]]);
+    } catch (error) {
+      console.log("error in messages", error);
     }
   };
 
@@ -51,50 +75,33 @@ const UserChatPage = () => {
   useEffect(() => {
     getSingleUser();
     openChat();
-  }, []);
+    if (conversationId) {
+      getAllMessages();
+    }
+  }, [conversationId]);
 
   // Dummy messages
-  const [messages, setMessages] = useState([
-    {
-      _id: 1,
-      sender_id: "current_user",
-      message: "Hey! How are you?",
-      createdAt: "10:30 AM",
-    },
-    {
-      _id: 2,
-      sender_id: receiver_id,
-      message: "I'm good! What about you?",
-      createdAt: "10:31 AM",
-    },
-    {
-      _id: 3,
-      sender_id: "current_user",
-      message: "I'm doing great. Are you working on the project?",
-      createdAt: "10:32 AM",
-    },
-    {
-      _id: 4,
-      sender_id: receiver_id,
-      message: "Yes, currently working on the chat application.",
-      createdAt: "10:33 AM",
-    },
-    {
-      _id: 5,
-      sender_id: "current_user",
-      message: "That's great! Let's complete it today.",
-      createdAt: "10:35 AM",
-    },
-  ]);
 
   const handleSendMessage = (e) => {
     e.preventDefault();
 
     if (!message.trim()) return;
 
+    setMessages((prev) => [
+      ...prev,
+      {
+        sender: "current_user",
+        text: message,
+        createdAt: Date.now(),
+        _id: nanoid(),
+      },
+    ]);
+
     connectSocket.emit("message:send", {
       conversationId: conversationId,
       text: message,
+      clientId: nanoid(),
+      receiverId: receiver_id,
     });
 
     // connectSocket.on("message:new", (msg) => {
@@ -158,7 +165,7 @@ const UserChatPage = () => {
           </div>
 
           {messages.map((msg) => {
-            const isSent = msg.sender_id === "current_user";
+            const isSent = msg.sender === "current_user";
 
             return (
               <div
@@ -172,7 +179,7 @@ const UserChatPage = () => {
                       : "bg-white text-gray-800 rounded-bl-none"
                   }`}
                 >
-                  <p className="text-sm leading-6">{msg.message}</p>
+                  <p className="text-sm leading-6">{msg.text}</p>
 
                   <p
                     className={`text-[10px] text-right mt-2 ${

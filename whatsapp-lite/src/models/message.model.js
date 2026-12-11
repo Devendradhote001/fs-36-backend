@@ -2,14 +2,14 @@ import mongoose from "mongoose";
 
 const messageSchema = new mongoose.Schema(
   {
-    conversation: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Conversation",
-      required: true,
-    },
     sender: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
+      required: true,
+    },
+    conversation: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Conversation",
       required: true,
     },
     text: {
@@ -24,10 +24,18 @@ const messageSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    clientId: {
+      type: String,
+    },
   },
   {
     timestamps: true,
   },
+);
+
+messageSchema.index(
+  { sender: 1, clientId: 1 },
+  { unique: true, partialFilterExpression: { clientId: { $type: "string" } } },
 );
 
 const MessageModel = mongoose.model("Message", messageSchema);
